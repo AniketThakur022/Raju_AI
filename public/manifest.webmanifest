@@ -1,0 +1,17 @@
+{
+  "name": "Raju – doston ko yaad dilane wala",
+  "short_name": "Raju",
+  "description": "Doston ko kaam bhejo, Raju unhe 2 baar yaad dilayega. Hinglish voice assistant.",
+  "lang": "hi-Latn",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f1",
+  "theme_color": "#e8590c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

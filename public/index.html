@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8590c">
+  <meta name="description" content="Raju: doston ko kaam bhejo, Raju unhe yaad dilayega. Hinglish voice assistant.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Raju</title>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!-- First open: ask the name (by voice or typing) -->
+  <section id="onboarding" class="screen" hidden>
+    <div class="hero">
+      <img src="/icons/icon-192.png" alt="" class="hero-logo" width="96" height="96">
+      <h1>Namaste! Main Raju hoon.</h1>
+      <p class="lead">Aap boliye, main aapke doston tak kaam pahunchaunga aur unhe 2 baar yaad dilaunga.</p>
+      <p id="invite-banner" class="invite" hidden></p>
+    </div>
+    <form id="signup-form" class="card" novalidate>
+      <label for="name-input" class="big-label">Aapka naam kya hai?</label>
+      <div class="row">
+        <input id="name-input" name="name" autocomplete="name" maxlength="40" placeholder="Jaise: Ravi" required>
+        <button type="button" id="name-mic" class="round-btn" aria-label="Naam bolkar batao">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+        </button>
+      </div>
+      <p class="hint">Mic dabakar boliye: "Mera naam Ravi hai"</p>
+      <button type="submit" class="primary big">Aage badho</button>
+      <p id="signup-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- Main screen: talk to Raju -->
+  <section id="home" class="screen" hidden>
+    <header class="topbar">
+      <div class="brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span>Raju</span></div>
+      <nav class="nav">
+        <button id="open-tasks" class="nav-btn" type="button">Kaam <span id="task-count" class="count" hidden></span></button>
+        <button id="open-friends" class="nav-btn" type="button">Dost</button>
+        <button id="open-settings" class="nav-btn" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h9v2H3zM16 5h5v2h-5zM12 3h2v6h-2zM3 11h4v2H3zM11 11h10v2H11zM7 9h2v6H7zM3 17h11v2H3zM18 17h3v2h-3zM14 15h2v6h-2z"/></svg>
+        </button>
+      </nav>
+    </header>
+    <div id="scroll" class="scroll">
+      <div id="banners" class="banners"></div>
+      <main id="chat" class="chat" aria-live="polite"></main>
+    </div>
+    <footer class="composer">
+      <div id="quick-replies" class="chips"></div>
+      <p id="interim" class="interim" hidden></p>
+      <div class="composer-row">
+        <button id="keyboard-toggle" class="round-btn small" type="button" aria-label="Likh kar batao" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
+        </button>
+        <button id="mic" class="mic" type="button" aria-label="Bolo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          <span id="mic-label" class="mic-label">Bolo</span>
+        </button>
+        <span class="round-btn small placeholder" aria-hidden="true"></span>
+      </div>
+      <form id="type-form" class="type-form" hidden>
+        <input id="type-input" autocomplete="off" maxlength="500" placeholder="Jaise: Rahul ko bolo kal tak project complete kare" aria-label="Raju ko likhiye">
+        <button type="submit" class="primary">Bhejo</button>
+      </form>
+    </footer>
+  </section>
+
+  <!-- Tasks -->
+  <dialog id="tasks-sheet" class="sheet" aria-labelledby="tasks-title">
+    <div class="sheet-head">
+      <h2 id="tasks-title">Kaam</h2>
+      <button type="button" class="close" data-close aria-label="Band karo">×</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-mine" aria-selected="true">Mere kaam</button>
+      <button type="button" role="tab" id="tab-assigned" aria-selected="false">Maine diye</button>
+    </div>
+    <ul id="task-list" class="list"></ul>
+  </dialog>
+
+  <!-- Friends -->
+  <dialog id="friends-sheet" class="sheet" aria-labelledby="friends-title">
+    <div class="sheet-head">
+      <h2 id="friends-title">Dost</h2>
+      <button type="button" class="close" data-close aria-label="Band karo">×</button>
+    </div>
+    <div class="card">
+      <p class="muted">Dost ko apna invite link bhejiye. Woh Raju kholte hi aapse jud jayenge.</p>
+      <p class="code-line">Aapka code: <strong id="my-code"></strong></p>
+      <button type="button" id="share-invite" class="primary big">Invite bhejo (WhatsApp)</button>
+      <p id="share-status" class="hint" hidden></p>
+    </div>
+    <form id="add-friend-form" class="card">
+      <label for="friend-code" class="big-label">Dost ka code hai?</label>
+      <div class="row">
+        <input id="friend-code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Jaise: VNEB G47Q">
+        <button type="submit" class="primary">Jodo</button>
+      </div>
+      <p id="add-friend-status" class="hint" role="status" hidden></p>
+    </form>
+    <h3 class="section-title">Aapke dost</h3>
+    <ul id="friend-list" class="list"></ul>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settings-sheet" class="sheet" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" class="close" data-close aria-label="Band karo">×</button>
+    </div>
+    <form id="settings-form" class="card">
+      <label for="settings-name" class="big-label">Aapka naam</label>
+      <input id="settings-name" maxlength="40" autocomplete="name">
+      <label for="settings-voice" class="big-label">Raju kis bhasha mein sune?</label>
+      <select id="settings-voice">
+        <option value="hi-IN">Hindi / Hinglish (हिंदी)</option>
+        <option value="en-IN">English (India)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="settings-speak"> Raju bolkar jawab de</label>
+      <button type="submit" class="primary">Save karo</button>
+      <p id="settings-status" class="hint" role="status" hidden></p>
+    </form>
+    <div class="card">
+      <p class="big-label">Notifications</p>
+      <p id="notif-status" class="muted"></p>
+      <button type="button" id="notif-enable" class="primary">Notifications chalu karo</button>
+      <button type="button" id="notif-test" class="secondary">Test notification bhejo</button>
+    </div>
+    <p class="muted small">Raju aapka naam, doston ke naam aur kaam is server par save karta hai.<span id="brain-note"></span></p>
+  </dialog>
+
+  <noscript><p class="card">Raju ko chalane ke liye JavaScript chahiye.</p></noscript>
+</body>
+</html>
