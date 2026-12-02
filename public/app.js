@@ -253,8 +253,13 @@ function markTaskCardsDone(taskId) {
   }
 }
 
+// Ids announced by the "N nayi baatein" banner; it goes away once all are heard.
+const announced = new Set();
+
 async function markHeard(ids) {
   if (!ids.length) return;
+  for (const id of ids) announced.delete(id);
+  if (!announced.size) $('listen-all')?.remove();
   try {
     await api('POST', '/api/messages/heard', { ids });
   } catch {
@@ -325,6 +330,8 @@ async function refreshInbox({ announce = false } = {}) {
 
 function renderListenAllBanner(messages) {
   const n = messages.length;
+  announced.clear();
+  for (const m of messages) announced.add(m.id);
   const banner = h(
     'div',
     { class: 'banner', id: 'listen-all' },

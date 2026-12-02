@@ -206,6 +206,7 @@ test('two friends: invite, assign by voice, hear it, mark done', { skip: !chromi
   await rahul.waitForFunction(() => document.querySelector('.bubble.raju:last-of-type')?.textContent.includes('Shabaash'));
   assert.match(await lastRaju(rahul).textContent(), /Shabaash! "प्रोजेक्ट पूरा करे" ho gaya\. Maine Ravi ko bata diya\./);
   assert.equal(await rahul.locator('.inbox.done').count(), 1);
+  assert.equal(await rahul.locator('#listen-all').count(), 0, 'the "nayi baat" banner goes away once heard');
   await rahul.shot('4-done');
 
   // --- Ravi hears back, and checks his list by typing.
